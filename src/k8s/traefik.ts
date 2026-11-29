@@ -75,16 +75,5 @@ export const traefik = new k8s.helm.v3.Release('traefik', {
 			size: '128Mi',
 			path: '/data',
 		},
-		// local-path volumes are root-owned hostPath dirs (fsGroup is ignored), and Traefik
-		// runs as 65532 and refuses an acme.json that isn't mode 600
-		deployment: {
-			initContainers: [{
-				name: 'acme-permissions',
-				image: 'busybox:1.37',
-				command: ['sh', '-c', 'touch /data/acme.json && chmod 600 /data/acme.json && chown -R 65532:65532 /data'],
-				securityContext: {runAsUser: 0, runAsNonRoot: false},
-				volumeMounts: [{name: 'data', mountPath: '/data'}],
-			}],
-		},
 	},
 }, {provider});
