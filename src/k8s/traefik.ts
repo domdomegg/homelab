@@ -32,7 +32,7 @@ export const traefik = new k8s.helm.v3.Release('traefik', {
 					},
 				},
 				// Leaves /.well-known/acme-challenge/ out of the redirect above, so
-				// cert-manager's HTTP01 solver Ingresses are served over plain HTTP
+				// Traefik's own HTTP-01 challenge is answered over plain HTTP
 				allowACMEByPass: true,
 				transport: {
 					// The 60s default caps the whole request, cutting off websockets
@@ -55,6 +55,25 @@ export const traefik = new k8s.helm.v3.Release('traefik', {
 		},
 		api: {
 			dashboard: false,
+		},
+		// Traefik gets the Let's Encrypt certificates itself (HTTP-01 on the web entrypoint;
+		// allowACMEByPass above keeps the challenge path out of the HTTPS redirect). Ingresses
+		// opt in with the router.tls.certresolver annotation (see services.ts).
+		certificatesResolvers: {
+			letsencrypt: {
+				acme: {
+					email: 'domdomegg+letsencrypt@gmail.com',
+					storage: '/data/acme.json',
+					httpChallenge: {entryPoint: 'web'},
+					// caServer: 'https://acme-staging-v02.api.letsencrypt.org/directory',
+				},
+			},
+		},
+		// acme.json must survive restarts, or every restart re-issues all certificates
+		persistence: {
+			enabled: true,
+			size: '128Mi',
+			path: '/data',
 		},
 	},
 }, {provider});

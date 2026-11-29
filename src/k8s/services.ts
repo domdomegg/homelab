@@ -86,7 +86,7 @@ apps.forEach((app) => {
 				metadata: {
 					name: `${app.name}-ingress`,
 					annotations: {
-						'cert-manager.io/cluster-issuer': 'cert-manager-issuer',
+						'traefik.ingress.kubernetes.io/router.tls.certresolver': 'letsencrypt',
 						// HTTPS only: the web entrypoint redirects everything but ACME challenges
 						'traefik.ingress.kubernetes.io/router.entrypoints': 'websecure',
 						...(auth
@@ -98,7 +98,6 @@ apps.forEach((app) => {
 					ingressClassName: 'traefik',
 					tls: [{
 						hosts: [app.ingress.host],
-						secretName: `${app.name}-certificate`,
 					}],
 					rules: [app.ingress.host].map((host) => ({
 						host,
