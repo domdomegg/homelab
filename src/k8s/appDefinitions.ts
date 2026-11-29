@@ -2,7 +2,7 @@ import {createHash} from 'node:crypto';
 import type * as pulumi from '@pulumi/pulumi';
 import {type apps as appsTypes, type core} from '@pulumi/kubernetes/types/input';
 import {
-	haDataPvc, haConfigmap, mosquittoConfigmap, mosquittoDataPvc, ddclientConfigmap, zigbee2mqttDataPvc, esphomeDataPvc, whisperDataPvc,
+	haDataPvc, haConfigmap, mosquittoConfigmap, mosquittoDataPvc, ddclientConfigmap, zigbee2mqttDataPvc, whisperDataPvc,
 	mcpAggregatorDataPvc, starlingBankMcpDataPvc, openfoodfactsMcpDataPvc, olioVolunteerMcpDataPvc, haMcpDataPvc,
 	googleWorkspaceMcpDataPvc, whatsappMcpDataPvc, airtableMcpDataPvc, oidcDiscoveryConfigmap,
 	personalAgentDataPvc,
@@ -244,37 +244,6 @@ export const apps: AppDefinition[] = [
 			}],
 		},
 		ingress: {host: `auth-proxy.${env.BASE_DOMAIN}`, auth: false},
-	},
-	{
-		name: 'esphome',
-		targetPort: 6052,
-		// Python's asyncio binds `::` as IPv6-only, so the dashboard can't listen on both
-		ipv4Only: true,
-		spec: {
-			containers: [{
-				name: 'esphome',
-				image: 'ghcr.io/esphome/esphome:latest@sha256:eb1a5383cb1ce62df8683d7d728deaa5d8d78f0de0c6dccc9e3215cda53a1c6f',
-				env: [{
-					name: 'ESPHOME_DASHBOARD_USE_PING',
-					value: 'true',
-				}],
-				volumeMounts: [
-					{
-						name: 'esphome-data-volume',
-						mountPath: '/config',
-					},
-				],
-			}],
-			volumes: [
-				{
-					name: 'esphome-data-volume',
-					persistentVolumeClaim: {
-						claimName: esphomeDataPvc.metadata.name,
-					},
-				},
-			],
-		},
-		ingress: {host: `esphome.${env.BASE_DOMAIN}`, auth: true},
 	},
 	// The int8 transducer 110m model files are pre-populated in the PVC manually.
 	// Upstream sherpa-onnx publishes only the fp32 transducer and CTC int8 (which doesn't
