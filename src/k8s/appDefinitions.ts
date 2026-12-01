@@ -248,7 +248,8 @@ export const apps: AppDefinition[] = [
 	// The model files are pre-populated in the PVC manually (`kubectl cp`). If the PVC is
 	// ever recreated, wyoming-whisper will hit its hardcoded URL and 404.
 	// The model is Parakeet TDT 110M fine-tuned on household Alexa + Voice PE audio
-	// (voice-rig run p110c), exported with onnxruntime's `quantize_dynamic` (MatMul-only).
+	// (voice-rig run p110c), exported with onnxruntime's `quantize_dynamic` (MatMul-only,
+	// reduce_range=True: this AVX2-without-VNNI CPU saturates full-range int8, costing ~5 points WER).
 	// The stock int8 transducer it replaces, sherpa-onnx-nemo-parakeet_tdt_transducer_110m-en-36000-int8,
 	// is still in the PVC for rollback (same quantize_dynamic recipe on the fp32 ONNX files from
 	// HF `csukuangfj/sherpa-onnx-nemo-parakeet_tdt_transducer_110m-en-36000`; upstream tracking:
@@ -262,7 +263,7 @@ export const apps: AppDefinition[] = [
 			containers: [{
 				name: 'whisper',
 				image: 'rhasspy/wyoming-whisper:3.9.1@sha256:ac3fdbdb4d6d7c5899634a63cfe4bac78634d27c7a1b061b2bb5d8f1054853b5',
-				args: ['--stt-library', 'sherpa', '--model', 'sherpa-onnx-nemo-parakeet-tdt-110m-ft-household-int8', '--language', 'en'],
+				args: ['--stt-library', 'sherpa', '--model', 'sherpa-onnx-nemo-parakeet-tdt-110m-ft-household-int8-rr', '--language', 'en'],
 				volumeMounts: [
 					{
 						name: 'whisper-data-volume',
