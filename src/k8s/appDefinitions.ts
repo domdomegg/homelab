@@ -245,14 +245,16 @@ export const apps: AppDefinition[] = [
 		},
 		ingress: {host: `auth-proxy.${env.BASE_DOMAIN}`, auth: false},
 	},
-	// The int8 transducer 110m model files are pre-populated in the PVC manually.
-	// Upstream sherpa-onnx publishes only the fp32 transducer and CTC int8 (which doesn't
-	// load via wyoming-whisper's `from_transducer` call), so this int8 transducer was
-	// produced by running onnxruntime's `quantize_dynamic` (MatMul-only) on the fp32 ONNX
-	// files from HF `csukuangfj/sherpa-onnx-nemo-parakeet_tdt_transducer_110m-en-36000`,
-	// then `kubectl cp`'d into the whisper PVC. If the PVC is ever recreated, wyoming-whisper
-	// will hit its hardcoded URL and 404. Tracking upstream:
-	// https://github.com/k2-fsa/sherpa-onnx/issues/3570
+	// The model files are pre-populated in the PVC manually (`kubectl cp`). If the PVC is
+	// ever recreated, wyoming-whisper will hit its hardcoded URL and 404.
+	// The model is Parakeet TDT 110M fine-tuned on household Alexa + Voice PE audio
+	// (voice-rig run p110c), exported with onnxruntime's `quantize_dynamic` (MatMul-only).
+	// The stock int8 transducer it replaces, sherpa-onnx-nemo-parakeet_tdt_transducer_110m-en-36000-int8,
+	// is still in the PVC for rollback (same quantize_dynamic recipe on the fp32 ONNX files from
+	// HF `csukuangfj/sherpa-onnx-nemo-parakeet_tdt_transducer_110m-en-36000`; upstream tracking:
+	// https://github.com/k2-fsa/sherpa-onnx/issues/3570).
+	// The fine-tuned 0.6B was tried (#421) but its int8 graph produces garbage on this
+	// AVX2-without-VNNI CPU, so it was reverted (#422).
 	{
 		name: 'whisper',
 		targetPort: 10300,
@@ -260,7 +262,7 @@ export const apps: AppDefinition[] = [
 			containers: [{
 				name: 'whisper',
 				image: 'rhasspy/wyoming-whisper:3.9.1@sha256:ac3fdbdb4d6d7c5899634a63cfe4bac78634d27c7a1b061b2bb5d8f1054853b5',
-				args: ['--stt-library', 'sherpa', '--model', 'sherpa-onnx-nemo-parakeet_tdt_transducer_110m-en-36000-int8', '--language', 'en'],
+				args: ['--stt-library', 'sherpa', '--model', 'sherpa-onnx-nemo-parakeet-tdt-110m-ft-household-int8', '--language', 'en'],
 				volumeMounts: [
 					{
 						name: 'whisper-data-volume',
