@@ -1,3 +1,5 @@
+import {readFileSync} from 'node:fs';
+import * as path from 'node:path';
 import * as k8s from '@pulumi/kubernetes';
 import {provider} from './provider';
 import env from '../env/prod';
@@ -343,6 +345,37 @@ export const personalAgentDataPvc = new k8s.core.v1.PersistentVolumeClaim('perso
 				// supporting expansion — so a resize silently discards the
 				// credential and every transcript. Rebuild deliberately instead.
 				storage: '50Gi',
+			},
+		},
+	},
+}, {provider, replaceOnChanges: ['*'], deleteBeforeReplace: true});
+
+// The Voice PE receiver's script (see the vpe-receiver app), run with `uv run`
+export const vpeReceiverConfigmap = new k8s.core.v1.ConfigMap('vpe-receiver-configmap', {
+	metadata: {
+		name: 'vpe-receiver-configmap',
+	},
+	data: {
+		'vpe-receiver.py': readFileSync(path.join(__dirname, 'vpe-receiver.py'), 'utf8'),
+	},
+}, {provider});
+
+// Wake word audio from the Voice PEs: lossless and bulky, so deliberately not backed up (see backup.ts).
+// Stereo 32-bit FLAC of real Voice PE audio is ~80 KB/s, so a 20 s wake window is ~1.6 MB; a wake capture is ~0.2 MB.
+// 20Gi is ~12,000 windows: ~6 weeks at the 275 wakes/day of a heavy rig day, months at normal use. local-path
+// doesn't enforce this, so the receiver stops saving at QUOTA_GB (keep the two in step) or under 10 GB free on the node.
+export const vpeReceiverDataPvc = new k8s.core.v1.PersistentVolumeClaim('vpe-receiver-data-pvc', {
+	metadata: {
+		name: 'vpe-receiver-data-pvc',
+		annotations: {
+			'pulumi.com/skipAwait': 'true',
+		},
+	},
+	spec: {
+		accessModes: ['ReadWriteOnce'],
+		resources: {
+			requests: {
+				storage: '20Gi',
 			},
 		},
 	},

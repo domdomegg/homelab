@@ -5,7 +5,7 @@ import {
 	haDataPvc, haConfigmap, mosquittoConfigmap, mosquittoDataPvc, ddclientConfigmap, zigbee2mqttDataPvc, whisperDataPvc,
 	mcpAggregatorDataPvc, starlingBankMcpDataPvc, openfoodfactsMcpDataPvc, olioVolunteerMcpDataPvc, haMcpDataPvc,
 	googleWorkspaceMcpDataPvc, whatsappMcpDataPvc, airtableMcpDataPvc, oidcDiscoveryConfigmap,
-	personalAgentDataPvc,
+	personalAgentDataPvc, vpeReceiverConfigmap, vpeReceiverDataPvc,
 } from './storage';
 import env from '../env/prod';
 
@@ -865,6 +865,58 @@ export const apps: AppDefinition[] = [
 		},
 		// The transcript viewer, behind the same auth as the other internal tools.
 		ingress: {host: `agent.${env.BASE_DOMAIN}`, auth: true},
+	},
+	// Receives the Voice PEs' raw microphone over UDP (voice-rig's firmware/rig_stream.h) and keeps lossless FLAC of
+	// 5 s before to 15 s after each wake word, plus the devices' wake captures, in
+	// /data/<device>/<YYYY-MM-DD>/<HHMMSS>_<wake|capture>.flac and .json (UTC). Replaces the receiver on Adam's laptop.
+	// Point each Voice PE's "Stream destination" at 192.168.1.198:5005 (the node's LAN IPv4). Get files off with
+	// `kubectl cp default/<pod>:/data ./vpe-data`, or from the PVC's directory under /var/lib/rancher/k3s/storage/ on the node.
+	{
+		name: 'vpe-receiver',
+		// It binds the node's 5005/udp, so a second pod can't start until the old one has gone
+		strategy: {type: 'Recreate'},
+		// Python doesn't re-read the script, so restart when it changes
+		podAnnotations: {
+			'checksum/script': vpeReceiverConfigmap.data.apply((data) => createHash('sha256').update(JSON.stringify(data)).digest('hex')),
+		},
+		spec: {
+			// The devices send to the node's LAN IP, and NACKs (re-send requests) go back from the same address and port.
+			// A UDP hostPort would work too, but goes through conntrack, whose entry for a device that never stops
+			// sending can outlive the pod and black-hole its packets after a restart.
+			hostNetwork: true,
+			containers: [{
+				name: 'vpe-receiver',
+				image: 'ghcr.io/astral-sh/uv:python3.12-alpine@sha256:b6bb7deef90d036429b6e38719c5e77b82d09f799e5d6e6f9a5ce1f8aebdbe2e',
+				// libsndfile can't write 32-bit FLAC, the flac CLI (>= 1.4) can. Its version is fixed by the image's Alpine
+				// release (3.23: flac 1.4.3).
+				command: ['sh', '-c', 'apk add --no-cache flac && exec uv run --no-project /app/vpe-receiver.py'],
+				// With hostNetwork this is the host port, which stops anything else being scheduled onto it
+				ports: [{containerPort: 5005, protocol: 'UDP'}],
+				env: [
+					{name: 'DATA_DIR', value: '/data'},
+					// Keep in step with vpeReceiverDataPvc's size
+					{name: 'QUOTA_GB', value: '20'},
+				],
+				volumeMounts: [
+					{name: 'vpe-receiver-data-volume', mountPath: '/data'},
+					{name: 'vpe-receiver-script-volume', mountPath: '/app', readOnly: true},
+				],
+			}],
+			volumes: [
+				{
+					name: 'vpe-receiver-data-volume',
+					persistentVolumeClaim: {
+						claimName: vpeReceiverDataPvc.metadata.name,
+					},
+				},
+				{
+					name: 'vpe-receiver-script-volume',
+					configMap: {
+						name: vpeReceiverConfigmap.metadata.name,
+					},
+				},
+			],
+		},
 	},
 ];
 
