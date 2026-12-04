@@ -247,12 +247,15 @@ export const apps: AppDefinition[] = [
 	},
 	// The model files are pre-populated in the PVC manually (`kubectl cp`). If the PVC is
 	// ever recreated, wyoming-whisper will hit its hardcoded URL and 404.
-	// The model is Parakeet TDT 0.6B v2 fine-tuned on household Alexa + Voice PE audio
-	// (voice-rig run p600d), exported with onnxruntime's `quantize_dynamic` (MatMul-only,
+	// The model is Parakeet TDT 0.6B v2 fine-tuned on household Alexa + Voice PE audio and
+	// labelled real Home Assistant requests (voice-rig run v2h, with BatchNorm running stats frozen
+	// during fine-tuning: the earlier run p600d let them drift and dropped the ends of longer
+	// requests), exported with onnxruntime's `quantize_dynamic` (MatMul-only,
 	// reduce_range=True: this AVX2-without-VNNI CPU saturates full-range int8; without it the
 	// first 0.6B attempt (#421) returned empty transcripts and was reverted (#422)).
 	// ~0.3 s per command on this CPU (the 110M was ~0.1 s); pod memory ~1.4 GB.
-	// Rollback models still in the PVC: sherpa-onnx-nemo-parakeet-tdt-110m-ft-household-int8-rr
+	// Rollback models still in the PVC: sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8-rr (stock 0.6B,
+	// same export recipe), sherpa-onnx-nemo-parakeet-tdt-110m-ft-household-int8-rr
 	// (previous: 110M fine-tune, voice-rig run p110c, same export recipe) and the stock
 	// sherpa-onnx-nemo-parakeet_tdt_transducer_110m-en-36000-int8 (same quantize_dynamic recipe on the
 	// fp32 ONNX files from HF `csukuangfj/sherpa-onnx-nemo-parakeet_tdt_transducer_110m-en-36000`;
@@ -264,7 +267,7 @@ export const apps: AppDefinition[] = [
 			containers: [{
 				name: 'whisper',
 				image: 'rhasspy/wyoming-whisper:3.9.1@sha256:ac3fdbdb4d6d7c5899634a63cfe4bac78634d27c7a1b061b2bb5d8f1054853b5',
-				args: ['--stt-library', 'sherpa', '--model', 'sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-ft-household-p600d-int8-rr', '--language', 'en'],
+				args: ['--stt-library', 'sherpa', '--model', 'sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-ft-household-v2h-int8-rr', '--language', 'en'],
 				volumeMounts: [
 					{
 						name: 'whisper-data-volume',
