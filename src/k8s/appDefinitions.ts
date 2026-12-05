@@ -133,7 +133,7 @@ export const apps: AppDefinition[] = [
 		spec: {
 			containers: [{
 				name: 'zigbee2mqtt',
-				image: 'koenkk/zigbee2mqtt:latest@sha256:fb4a6b0f6868ad1cd6a9996479802b2420e599c3463b62bbff8c8cd9a908f43a',
+				image: 'koenkk/zigbee2mqtt:latest@sha256:c8148d9f81561af71078b4d74515911748366c32ca6e8a722923b6d2e53ec76a',
 				// Necessary to access the USB Zigbee stick
 				securityContext: {
 					privileged: true,
