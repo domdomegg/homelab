@@ -41,7 +41,7 @@ export const apps: AppDefinition[] = [
 			dnsPolicy: 'ClusterFirstWithHostNet',
 			containers: [{
 				name: 'ha',
-				image: 'ghcr.io/home-assistant/home-assistant:stable@sha256:24e541ddae5818bf8eb27898b9ba00d0c344a655aa5097e9e9bd4b19356be847',
+				image: 'ghcr.io/home-assistant/home-assistant:stable@sha256:c9919da0a62f34530d1c640e15c4ec145e86360e22c30d6c55fb59304824f6b6',
 				// Necessary to access the Bluetooth
 				securityContext: {
 					privileged: true,
