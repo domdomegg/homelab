@@ -188,7 +188,7 @@ export const apps: AppDefinition[] = [
 		spec: {
 			containers: [{
 				name: 'ddclient',
-				image: 'linuxserver/ddclient:latest@sha256:a26d3c973c684a00850b44b278e1dadf48539b7a6cd13831a53e183a2fb682e9',
+				image: 'linuxserver/ddclient:latest@sha256:ce866e1719c640c3ff64d6db6dadacae225a92b9ea00e4aeeaf0dea07b7efbb9',
 				volumeMounts: [
 					{
 						name: 'ddclient-configmap-volume',
