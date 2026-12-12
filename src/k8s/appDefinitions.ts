@@ -268,7 +268,7 @@ export const apps: AppDefinition[] = [
 		spec: {
 			containers: [{
 				name: 'whisper',
-				image: 'rhasspy/wyoming-whisper:3.9.1@sha256:ac3fdbdb4d6d7c5899634a63cfe4bac78634d27c7a1b061b2bb5d8f1054853b5',
+				image: 'rhasspy/wyoming-whisper:3.10.1@sha256:58aa3cd23339e8afec8c5b0107c0a1b540ed7497b4c86e64a694d1482ec02074',
 				args: ['--stt-library', 'sherpa', '--model', 'sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-ft-household-v3c-int8-rr', '--language', 'en'],
 				volumeMounts: [
 					{
