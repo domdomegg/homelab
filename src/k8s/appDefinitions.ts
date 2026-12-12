@@ -793,7 +793,7 @@ export const apps: AppDefinition[] = [
 			}],
 			containers: [{
 				name: 'nginx',
-				image: 'nginx:stable-alpine@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3',
+				image: 'nginx:stable-alpine@sha256:f0727776f9401cbf050049551a438f4a5343b007220b14c9432af54a0bb9a849',
 				volumeMounts: [
 					{name: 'content', mountPath: '/data'},
 					{name: 'jwks', mountPath: '/data/openid/v1'},
