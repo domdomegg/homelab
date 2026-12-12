@@ -347,7 +347,7 @@ export const apps: AppDefinition[] = [
 				name: 'google-workspace-mcp',
 				// uv + python baked in: the previous node image ran apk add + pip install uv on
 				// every boot, and a DNS blip mid-install crashed the pod on 2026-08-20.
-				image: 'ghcr.io/astral-sh/uv:python3.12-alpine@sha256:759973db04888b33bd504f59f4303938baad39689a7591348d15ec3da1f3bbda',
+				image: 'ghcr.io/astral-sh/uv:python3.12-alpine@sha256:4f6efb9642bf208b1f89909abc2c2674549dd49d2b3070c8b10a3f92a5c315ae',
 				command: ['uvx', '--from', 'https://github.com/domdomegg/google_workspace_mcp/archive/369427fb8eafc919c2cdf3c9f706af5779e12ceb.zip', 'workspace-mcp', '--transport', 'streamable-http', '--tool-tier', 'complete'],
 				securityContext: {runAsUser: 0},
 				env: [
