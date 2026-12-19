@@ -653,7 +653,7 @@ export const apps: AppDefinition[] = [
 		spec: {
 			containers: [{
 				name: 'barcode-scanner-mcp',
-				image: 'node:lts-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e',
+				image: 'node:lts-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33',
 				command: ['sh', '-c', `${npmBootInstall('barcode-scanner-mcp')} && exec ${npmBin('barcode-scanner-mcp')}`],
 				env: [
 					{name: 'MCP_TRANSPORT', value: 'http'},
@@ -670,7 +670,7 @@ export const apps: AppDefinition[] = [
 		spec: {
 			containers: [{
 				name: 'benepass-mcp',
-				image: 'node:lts-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e',
+				image: 'node:lts-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33',
 				command: ['sh', '-c', `${npmBootInstall('benepass-mcp')} && exec ${npmBin('benepass-mcp')}`],
 				env: [
 					{name: 'MCP_TRANSPORT', value: 'http'},
