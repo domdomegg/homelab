@@ -297,7 +297,9 @@ export const apps: AppDefinition[] = [
 		spec: {
 			containers: [{
 				name: 'edge-tts',
-				image: 'ghcr.io/domdomegg/wyoming-edge-tts:0.1.3@sha256:95ee5f48299c5e59fae33a933b00a6611fe48a56fe4375aeed6d2480794f38fc',
+				image: 'ghcr.io/domdomegg/wyoming-edge-tts:0.1.4@sha256:42c358fe532ad8b6dfa40c53e2e5226ea62df43b30f868d1cc8ab8c0cc482cdd',
+				// Speak 25% faster than Edge's default (signed percentage; see the image's README).
+				env: [{name: 'RATE', value: '+25%'}],
 			}],
 		},
 	},
