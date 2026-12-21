@@ -4,3 +4,4 @@ import './coredns';
 import './services';
 import './ciRbac';
 import './backup';
+import './personalAgentRbac';

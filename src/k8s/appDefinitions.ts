@@ -62,6 +62,11 @@ export const apps: AppDefinition[] = [
 						mountPath: '/run/dbus',
 						readOnly: true,
 					},
+					{
+						name: 'personal-agent-token',
+						mountPath: '/var/run/secrets/personal-agent',
+						readOnly: true,
+					},
 				],
 			}],
 			volumes: [
@@ -82,6 +87,15 @@ export const apps: AppDefinition[] = [
 					name: 'ha-dbus',
 					hostPath: {
 						path: '/run/dbus',
+					},
+				},
+				// Proves to personal-agent that a voice request came from HA. Only valid for that audience.
+				{
+					name: 'personal-agent-token',
+					projected: {
+						sources: [{
+							serviceAccountToken: {audience: 'personal-agent-voice', expirationSeconds: 3600, path: 'token'},
+						}],
 					},
 				},
 			],
@@ -855,10 +869,13 @@ export const apps: AppDefinition[] = [
 			// The PVC mounts as root-owned by default; the container runs as root
 			// so this is only about the files it creates staying readable.
 			securityContext: {fsGroup: 0},
+			// To check HA's token on voice requests (see personalAgentRbac.ts)
+			automountServiceAccountToken: true,
 			containers: [{
 				name: 'personal-agent',
 				image: 'ghcr.io/domdomegg/personal-agent:latest',
 				imagePullPolicy: 'Always',
+				env: [{name: 'VOICE_ALLOWED_SA', value: 'system:serviceaccount:default:ha'}],
 				volumeMounts: [{
 					name: 'personal-agent-data-volume',
 					mountPath: '/home/agent',
