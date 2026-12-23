@@ -728,7 +728,7 @@ export const apps: AppDefinition[] = [
 		spec: {
 			containers: [{
 				name: 'mcp-aggregator',
-				image: 'ghcr.io/domdomegg/mcp-aggregator:latest@sha256:f61b3db98a5b3c89c78243b2895a0b2895a55c39a7ec1269c8fa6fbe634531bc',
+				image: 'ghcr.io/domdomegg/mcp-aggregator:latest@sha256:c3830cc0e70e958b429bb39e3c102cef6c2f50f29617b324a24e2b16009aa0c7',
 				env: [{
 					name: 'MCP_AGGREGATOR_CONFIG',
 					value: JSON.stringify({
