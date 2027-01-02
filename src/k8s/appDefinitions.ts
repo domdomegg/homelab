@@ -26,6 +26,17 @@ const mcpAllowedRedirectUris = [
 	'https://claude.com/api/mcp/auth_callback',
 ];
 
+// Apps that sign in with hass-oidc-provider. It blocks any others, so add new apps here.
+const oidcAllowedRedirectUris = [
+	`https://auth-proxy.${env.BASE_DOMAIN}/oauth2/callback`,
+	`https://tunnel.mcp.${env.BASE_DOMAIN}/callback`,
+	// mcp-aggregator and mcp-auth-wrapper also have a web login
+	...['mcp', 'starling-bank.mcp', 'airtable.mcp', 'openfoodfacts.mcp', 'olio.mcp', 'ha.mcp', 'whatsapp.mcp'].flatMap((subdomain) => [
+		`https://${subdomain}.${env.BASE_DOMAIN}/callback`,
+		`https://${subdomain}.${env.BASE_DOMAIN}/login/callback`,
+	]),
+];
+
 export const apps: AppDefinition[] = [
 	{
 		name: 'ha',
@@ -330,13 +341,14 @@ export const apps: AppDefinition[] = [
 		spec: {
 			containers: [{
 				name: 'hass-oidc-provider',
-				image: 'ghcr.io/domdomegg/hass-oidc-provider:latest@sha256:63c061a5bf6b6cfd3dad759afed4e49f334e4ae13e8d54f4676e89c4d2916bbf',
+				image: 'ghcr.io/domdomegg/hass-oidc-provider:latest@sha256:409f15a5cd67da18499a6daabb73e0ac1ae6cb13ea976345afd2861f0cf361eb',
 				env: [{
 					name: 'HASS_OIDC_CONFIG',
 					value: JSON.stringify({
 						hassUrl: `https://${env.BASE_DOMAIN}`,
 						externalUrl: `https://oidc.${env.BASE_DOMAIN}`,
 						signingKey: env.HASS_OIDC_SIGNING_KEY,
+						allowedRedirectUris: oidcAllowedRedirectUris,
 					}),
 				}],
 			}],
